@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+ "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>com.user.2fawatcher</string>
+
+        <key>ProgramArguments</key>
+        <array>
+            <string>/Users/user/Library/2FA/dist/2FAWatcher.app/Contents/MacOS/2FAWatcher</string>
+            <string>--log-level=error</string>
+        </array>
+
+
+        <key>RunAtLoad</key>
+        <true/>
+
+        <key>KeepAlive</key>
+        <true/>
+
+        <key>StandardOutPath</key>
+        <string>/Users/user/Library/2FA/stdout</string>
+
+        <key>StandardErrorPath</key>
+        <string>/Users/user/Library/2FA/stderr</string>
+    </dict>
+</plist>
