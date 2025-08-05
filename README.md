@@ -1,3 +1,6 @@
+On mac OS automatically copy 2FA codes sent to your iPhone by monitoring for changes
+in the iMessages database. Launches as a daemon and runs in the background.
+
 1. virtualenv venv
 1. source bin/activate
 1. pip install -r requirements.txt
