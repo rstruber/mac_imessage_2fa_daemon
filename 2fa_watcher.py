@@ -18,14 +18,14 @@ LOG_LEVELS = {
 }
 
 LOG_LEVEL = LOG_LEVELS['info']  # Default
-BASE_DIR = os.path.expanduser('~/Library')
-APP_DIR = os.path.join(BASE_DIR, '2FA')
-CHAT_DB = os.path.join(BASE_DIR, 'Messages/chat.db')
-SEEN_FILE = os.path.join(APP_DIR, 'seen.txt')
+PATH_BASE = os.path.expanduser('~/Library')
+PATH_APP = os.path.join(PATH_BASE, '2FA')
+PATH_CHAT_DB = os.path.join(PATH_BASE, 'Messages/chat.db')
+PATH_SEEN = os.path.join(PATH_APP, 'seen.txt')
+KEEP_SEEN_TIME = 30 # seconds
+POLL_NEWER_THAN_MESSAGES = 7 # seconds
+POLL_INTERVAL = 5 # seconds
 
-KEEP_SEEN_TIME = 30
-POLL_NEWER_THAN_MESSAGES = 7
-POLL_INTERVAL = 5
 running = True
 
 CODE_PATTERNS = [
@@ -42,15 +42,15 @@ def log(msg, level='info'):
 def load_seen():
     seen = {}
     cutoff = datetime.now() - timedelta(seconds=KEEP_SEEN_TIME)
-    os.makedirs(os.path.dirname(SEEN_FILE), exist_ok=True)
+    os.makedirs(os.path.dirname(PATH_SEEN), exist_ok=True)
 
-    if not os.path.exists(SEEN_FILE):
+    if not os.path.exists(PATH_SEEN):
         log(f"Creating seen database", "debug")
-        with open(SEEN_FILE, 'w'):
+        with open(PATH_SEEN, 'w'):
             pass
         return seen
 
-    with open(SEEN_FILE, 'r') as f:
+    with open(PATH_SEEN, 'r') as f:
         for line in f:
             parts = line.strip().split()
             if len(parts) == 2:
@@ -61,15 +61,16 @@ def load_seen():
                         seen[int(rowid_str)] = ts_str
                 except ValueError:
                     continue
+        f.truncate(0)
     return seen
 
 def save_seen(seen_dict):
-    with open(SEEN_FILE, 'w') as f:
+    with open(PATH_SEEN, 'w') as f:
         for rowid, timestamp in seen_dict.items():
             f.write(f"{rowid} {timestamp}\n")
 
 def get_recent_messages():
-    conn = sqlite3.connect(CHAT_DB)
+    conn = sqlite3.connect(PATH_CHAT_DB)
     cursor = conn.cursor()
     now = int((datetime.now(timezone.utc) - datetime(2001, 1, 1, tzinfo=timezone.utc)).total_seconds() * 1_000_000_000)
     threshold = now - (POLL_NEWER_THAN_MESSAGES * 1_000_000_000)
